@@ -21,7 +21,7 @@ def run(code, suffix=""):
     try: build.build()
     finally: build.load, build.SUFFIX = real, ""
     import shutil
-    for d in ("assets", "skins"): shutil.copytree(os.path.join(build.ROOT, d), os.path.join(out, d), ignore=shutil.ignore_patterns("covers"), dirs_exist_ok=True)
+    for d in ("assets",): shutil.copytree(os.path.join(build.ROOT, d), os.path.join(out, d), ignore=shutil.ignore_patterns("covers"), dirs_exist_ok=True)
     return out
 
 def pages(out): return sorted(glob.glob(out + "/**/*.html", recursive=True))
@@ -30,7 +30,7 @@ off = run("")
 check(all("goatcounter" not in open(p, encoding="utf-8").read() for p in pages(off)), "sin codigo: ninguna pagina carga analitica")
 on = run("cambeiro-demo")
 P = pages(on)
-check(len(P) == 11, f"con codigo: 11 paginas ({len(P)})")
+check(len(P) == 9, f"con codigo: 9 paginas ({len(P)})")
 for p in P:
     h = open(p, encoding="utf-8").read(); r = os.path.relpath(p, on)
     check(h.count('data-goatcounter="https://cambeiro-demo.goatcounter.com/count"') == 1, f"{r}: GoatCounter una vez")

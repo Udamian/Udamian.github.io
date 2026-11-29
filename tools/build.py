@@ -18,7 +18,7 @@ from html import escape as esc
 from urllib.parse import quote
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from skins import SKINS as EXTRA  # noqa: E402  (pieles de proyecto: player, reloc)
+import proyecto  # noqa: E402  (pagina de proyecto: copia en cache)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LANGS = ("es", "en")
@@ -72,6 +72,9 @@ STR = {
         "footer_note": "Este buscador es ficticio y forma parte del portfolio de Damián Cambeiro. No está afiliado a ningún buscador real.",
         "privacy": "Estadísticas de visitas anónimas con GoatCounter: sin cookies ni datos personales.",
         "back": "← Volver a los resultados",
+        "demo_live": "Probar demo en vivo »", "demo_video": "▶ Ver demo en vídeo",
+        "demo_note_live": "Demo real en Streamlit · pestaña nueva · puede tardar ~30 s en despertar",
+        "demo_note_video": "App local de Spotify: la demo es un vídeo",
         "what": "Qué hace", "facts": "Datos clave", "stack": "Tecnologías", "notes": "Notas y límites",
         "btn_repo": "Ver código en GitHub",
         "meta_home": "Portfolio de {name}: proyectos de Python, backend e ingeniería de datos, presentados como resultados de un buscador.",
@@ -125,6 +128,9 @@ STR = {
         "footer_note": "This search engine is fictional and part of Damián Cambeiro's portfolio. It is not affiliated with any real search engine.",
         "privacy": "Anonymous visit statistics with GoatCounter: no cookies, no personal data.",
         "back": "← Back to results",
+        "demo_live": "Try the live demo »", "demo_video": "▶ Watch the video demo",
+        "demo_note_live": "Real Streamlit demo · new tab · may take ~30 s to wake up",
+        "demo_note_video": "Local Spotify app: the demo is a video",
         "what": "What it does", "facts": "Key facts", "stack": "Tech stack", "notes": "Notes and limits",
         "btn_repo": "View code on GitHub",
         "meta_home": "Portfolio of {name}: Python, backend and data engineering projects, shown as search results.",
@@ -366,6 +372,18 @@ def kbytes(n):
     return max(1, round(n / 1024))
 
 
+def demo_row(lang, p, page):
+    """Boton de demo del resultado: app real (pestana nueva) o video (pagina del proyecto)."""
+    s, d = STR[lang], p["demo"]
+    if d["kind"] == "live":
+        a = f'<a class="rp" href="{esc(d["url"])}" target="_blank" rel="noopener">{esc(s["demo_live"])}</a>'
+        note = s["demo_note_live"]
+    else:
+        a = f'<a class="rp" href="{page}#video">{esc(s["demo_video"])}</a>'
+        note = s["demo_note_video"]
+    return f'<p class="dm">{a} <span>{esc(note)}</span></p>'
+
+
 def result(lang, rel, p, prof, sizes):
     """Resultado al estilo de 2004: titulo azul subrayado, fragmento, URL verde - tamano - enlaces."""
     s = STR[lang]
@@ -386,7 +404,7 @@ def result(lang, rel, p, prof, sizes):
 <a class="th" href="{page}" tabindex="-1" aria-hidden="true"><img src="{cover_of(lang, rel, p)}" alt="" width="{PREVIEW[0]}" height="{PREVIEW[1]}" loading="lazy"></a>
 <h2><a href="{page}" data-b>{esc(p['title'])} - {esc(p['kind'][lang])}</a></h2>
 <p class="sn" data-b>{snippet}</p>
-{sls}<p class="ul"><span class="a">{esc(disp)} - {sizes[(lang, p['slug'])]}k - </span><a class="fl" href="{esc(p['links']['repo'])}" rel="noopener">{esc(s['repo'])}</a> - <a class="fl" href="?q={quote(sim)}" data-q="{esc(sim)}">{esc(s['similar'])}</a></p>
+{sls}{demo_row(lang, p, page)}<p class="ul"><span class="a">{esc(disp)} - {sizes[(lang, p['slug'])]}k - </span><a class="fl" href="{esc(p['links']['repo'])}" rel="noopener">{esc(s['repo'])}</a> - <a class="fl" href="?q={quote(sim)}" data-q="{esc(sim)}">{esc(s['similar'])}</a></p>
 </article>"""
 
 
@@ -631,21 +649,6 @@ def about_page(lang, prof, projects):
     return head(lang, rel, title, prof["bio"][lang], alts, css, font_preload(lang, rel)) + body
 
 
-def project_extra(lang, prof, p, skin):
-    """Pieles de tools/skins.py (reproductor, teletexto, hoja de calculo)."""
-    s = STR[lang]
-    rel = f"p/{p['slug']}"
-    other = "en" if lang == "es" else "es"
-    c = dict(lang=lang, s=s, slug=p["slug"], title=p["title"], kind=p["kind"][lang], summary=p["summary"][lang],
-             feats=p["features"][lang], facts=p["facts"][lang], stack=p["stack"], note=p["note"][lang],
-             repo=p["links"]["repo"], home=href(lang, rel, lang, ""), other=other,
-             other_h=href(lang, rel, other, rel), name=prof["name"], author=prof["first_name"], initials=prof["initials"],
-             asset_js=asset(lang, rel, "assets/reloc.js"), shot=(dict(src=asset(lang, rel, p["shot"]["full"]), w=p["shot"]["w"], h=p["shot"]["h"], alt=p["shot"]["alt"][lang], cap=p["shot"]["cap"][lang]) if p.get("shot") else None), asset_data=asset(lang, rel, "assets/reloc-data.js"), asset_tracker=asset(lang, rel, "assets/tracker.js"))
-    alts = {l: absurl(l, rel) for l in LANGS}
-    css = [asset(lang, rel, f"skins/{skin}.css")]
-    return head(lang, rel, f"{p['title']} - {prof['name']} - Cambeiro", p["summary"][lang], alts, css) + EXTRA[skin](c)
-
-
 def legalize(html, *langs):
     """Aviso de parodia en el pie de las paginas que no son la portada (la portada ya lo lleva)."""
     notes = "<br>".join(f'<span lang="{l}">{esc(STR[l]["footer_note"])}</span>' for l in langs)
@@ -657,38 +660,40 @@ def legalize(html, *langs):
     return html.replace("</body>", bar + "</body>", 1)
 
 
-def project_page(lang, prof, p):
-    skin = p.get("skin")
-    if skin in EXTRA:
-        return project_extra(lang, prof, p, skin)
-    s = STR[lang]
+def logo_pager():
+    """«Cambeiiiiiro» del pie clasico (las i de «Goooooogle»)."""
+    cols = LOGO_COLORS[:5] + [LOGO_COLORS[5]] * 4 + LOGO_COLORS[6:]
+    return "".join(f'<span style="color:{cols[i]}">{ch}</span>' for i, ch in enumerate("Cambeiiiiro"))
+
+
+def project_page(lang, prof, p, projects):
+    """Pagina de proyecto: copia en cache del resultado, con la demo y el camino de vuelta siempre a mano."""
     rel = f"p/{p['slug']}"
-    alts = {l: absurl(l, rel) for l in LANGS}
-    css = [asset(lang, rel, "assets/buscador.css"), asset(lang, rel, "skins/base.css")]
     other = "en" if lang == "es" else "es"
-    feats = "".join(f"<li>{esc(x)}</li>" for x in p["features"][lang])
-    facts = "".join(f"<li>{esc(x)}</li>" for x in p["facts"][lang])
-    chips = "".join(f"<li>{esc(t)}</li>" for t in p["stack"])
-    btns = f'<a class="btn" href="{esc(p["links"]["repo"])}" rel="noopener">{esc(s["btn_repo"])}</a>'
-    cover = cover_of(lang, rel, p)
-    body = f"""<body class="skin-base">
-<header class="ptop"><a href="{href(lang, rel, lang, '')}">{esc(s['back'])}</a>
-<a class="lang" href="{href(lang, rel, other, rel)}" hreflang="{other}" lang="{other}">{esc(s['other_name'])}</a></header>
-<main class="proj">
-<p class="kind">{esc(p['kind'][lang])}</p>
-<h1>{esc(p['title'])}</h1>
-<p class="lead">{esc(p['summary'][lang])}</p>
-<p class="btns">{btns}</p>
-<img class="hero" src="{cover}" alt="{esc(fill(s['cover_alt'], t=p['title']))}" width="400" height="300">
-<h2>{esc(s['what'])}</h2><ul>{feats}</ul>
-<h2>{esc(s['facts'])}</h2><ul>{facts}</ul>
-<h2>{esc(s['stack'])}</h2><ul class="chips">{chips}</ul>
-<h2>{esc(s['notes'])}</h2><p>{esc(p['note'][lang])}</p>
-</main>
-<footer class="foot"><div class="wrap"><p>© 2026 {esc(prof['name'])}</p></div></footer>
-</body></html>"""
+    L = prof["links"]
+    idx = projects.index(p)
+    nb = lambda q: (q["title"], href(lang, rel, lang, f"p/{q['slug']}"))
+    others = [q for q in projects if q is not p]
+    sh = p.get("shot")
+    c = dict(
+        lang=lang, title=p["title"], kind=p["kind"][lang], summary=p["summary"][lang], feats=p["features"][lang],
+        facts=p["facts"][lang], note=p["note"][lang], repo=p["links"]["repo"], releases=p["links"].get("releases"),
+        home=href(lang, rel, lang, ""), about=href(lang, rel, lang, "about"), cv=asset(lang, rel, cvf(L, lang)),
+        other=other, other_name=STR[lang]["other_name"], other_h=href(lang, rel, other, rel), name=prof["name"],
+        logo=logo(), logo_pager=logo_pager(), display_url=f"{prof['site_host']}/{page_dir(lang, rel)}/",
+        date=fmt_date(lang, p["updated"]), demo=p["demo"], stats=(p.get("stats") or {}).get(lang),
+        how=(p.get("how") or {}).get(lang), slugq=p["title"].lower(), i=idx + 1, n=len(projects),
+        prev=nb(projects[idx - 1]) if idx > 0 else None, next=nb(projects[idx + 1]) if idx + 1 < len(projects) else None,
+        shot=(dict(src=asset(lang, rel, sh["full"]), w=sh["w"], h=sh["h"], alt=sh["alt"][lang], cap=sh["cap"][lang]) if sh else None),
+        install=({"need": p["install"]["need"][lang], "steps": p["install"][lang]} if p.get("install") else None),
+        related=[(q["title"].lower(), href(lang, rel, lang, f"p/{q['slug']}")) for q in others]
+        + [(prof["name"].lower() + " cv", href(lang, rel, lang, "about")), ("python", href(lang, rel, lang, "") + "?q=python")],
+    )
+    alts = {l: absurl(l, rel) for l in LANGS}
+    css = [asset(lang, rel, "assets/proyecto.css")]
+    js = f'<script src="{asset(lang, rel, "assets/proyecto.js")}" defer></script>'
     title = f"{p['title']} - {prof['name']} - Cambeiro"
-    return head(lang, rel, title, p["summary"][lang], alts, css) + body
+    return head(lang, rel, title, p["summary"][lang], alts, css, extra=js) + proyecto.page(c)
 
 
 def not_found(prof):
@@ -721,7 +726,7 @@ def preview(out):
     global OUT, SUFFIX
     OUT, SUFFIX = os.path.abspath(out), "index.html"
     shutil.rmtree(OUT, ignore_errors=True)
-    for d in ("assets", "skins"):
+    for d in ("assets",):
         shutil.copytree(os.path.join(ROOT, d), os.path.join(OUT, d), ignore=shutil.ignore_patterns("covers"))
     build()
     p = os.path.join(OUT, "index.html")
@@ -762,7 +767,7 @@ def build():
     sizes = {}
     for lang in LANGS:
         for p in projects:
-            html = legalize(project_page(lang, prof, p), lang)
+            html = legalize(project_page(lang, prof, p, projects), lang)
             sizes[(lang, p["slug"])] = kbytes(len(html.encode("utf-8")))
             write(posixpath.join(page_dir(lang, f"p/{p['slug']}"), "index.html"), html)
     for lang in LANGS:

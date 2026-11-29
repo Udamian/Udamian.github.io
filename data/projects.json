@@ -59,7 +59,6 @@
       "es": "El error del modelo es alto por la gran variación geográfica de los datos (149 países). La limitación está documentada y se muestra a las personas usuarias dentro de la app.",
       "en": "The model error is high because of the large geographic variation in the data (149 countries). The limitation is documented and shown to users inside the app."
     },
-    "skin": "reloc",
     "shot": {
       "full": "assets/capturas/relocationdevs.webp",
       "thumb": "assets/capturas/relocationdevs-th.webp",
@@ -81,16 +80,16 @@
     "sitelinks": {
       "es": [
         [
-          "Mapa de ciudades",
-          "324 ciudades con coordenadas"
+          "Probar la demo",
+          "App real en Streamlit"
         ],
         [
-          "Comparar ciudades",
-          "Hasta tres a la vez, con la fórmula a la vista"
+          "Qué hace",
+          "Seis funciones, del mapa al informe"
         ],
         [
-          "Salarios dev",
-          "Medianas por país y rol (n ≥ 10)"
+          "Datos y fuentes",
+          "578 ciudades y 18.112 respuestas"
         ],
         [
           "Repositorio",
@@ -99,16 +98,16 @@
       ],
       "en": [
         [
-          "City map",
-          "324 cities with coordinates"
+          "Try the demo",
+          "Real Streamlit app"
         ],
         [
-          "Compare cities",
-          "Up to three at once, formula in view"
+          "What it does",
+          "Six features, from the map to the report"
         ],
         [
-          "Dev salaries",
-          "Medians by country and role (n ≥ 10)"
+          "Data and sources",
+          "578 cities and 18,112 answers"
         ],
         [
           "Repository",
@@ -117,69 +116,56 @@
       ]
     },
     "sitelink_hrefs": [
-      "#/map",
-      "#/cmp/",
-      "#/sal",
+      "#demo",
+      "#que",
+      "#datos",
       "repo"
     ],
-    "featured": true
-  },
-  {
-    "slug": "job-tracker",
-    "cover": "funnel",
-    "kind": {
-      "es": "API + Dashboard",
-      "en": "API + Dashboard"
+    "featured": true,
+    "updated": "2026-11-28",
+    "demo": {
+      "kind": "live",
+      "url": "https://relocationdevs.streamlit.app/",
+      "host": "relocationdevs.streamlit.app"
     },
-    "title": "Job Tracker",
-    "stack": [
-      "Python",
-      "FastAPI",
-      "PostgreSQL",
-      "SQLAlchemy",
-      "Pydantic",
-      "Pandas",
-      "Docker",
-      "pytest"
-    ],
-    "links": {
-      "repo": "https://github.com/Udamian/job-tracker"
-    },
-    "summary": {
-      "es": "Seguimiento personal de candidaturas de empleo con estadísticas: tasas de respuesta y embudo de selección.",
-      "en": "Personal job-application tracker with statistics: response rates and a hiring funnel."
-    },
-    "features": {
+    "how": {
       "es": [
-        "Crear, ver, editar y borrar candidaturas, con filtros por empresa, tipo, modalidad, estado y versión del CV.",
-        "KPIs, embudo acumulado, candidaturas por semana y tasa de respuesta por tipo o por versión del CV.",
-        "Dashboard en HTML y JavaScript puros con Chart.js, sin framework ni paso de compilación.",
-        "El estado «Sin respuesta» no se puede poner a mano: el sistema lo asigna tras 21 días sin novedades."
+        [
+          "Datos",
+          "Cuatro fuentes públicas: costes de vida, encuesta de desarrolladores, impuestos y coordenadas."
+        ],
+        [
+          "Limpieza",
+          "pandas y NumPy unen las fuentes y calculan la puntuación de reubicación."
+        ],
+        [
+          "Modelo",
+          "scikit-learn entrena una regresión del salario anual bruto (Gradient Boosting)."
+        ],
+        [
+          "App",
+          "Streamlit, Plotly y Folium la convierten en una herramienta interactiva."
+        ]
       ],
       "en": [
-        "Create, view, edit and delete applications, with filters by company, type, modality, status and CV version.",
-        "KPIs, a cumulative funnel, applications per week and response rate by type or CV version.",
-        "Dashboard in plain HTML and JavaScript with Chart.js, no framework or build step.",
-        "The “No response” status cannot be set by hand: the system assigns it after 21 days without news."
+        [
+          "Data",
+          "Four public sources: cost of living, developer survey, taxes and coordinates."
+        ],
+        [
+          "Cleaning",
+          "pandas and NumPy join the sources and compute the relocation score."
+        ],
+        [
+          "Model",
+          "scikit-learn trains a regression of gross annual salary (Gradient Boosting)."
+        ],
+        [
+          "App",
+          "Streamlit, Plotly and Folium turn it into an interactive tool."
+        ]
       ]
-    },
-    "facts": {
-      "es": [
-        "API REST con FastAPI y documentación automática en /docs.",
-        "Se levanta con Docker Compose o, sin Docker, con SQLite local.",
-        "Pruebas con pytest sobre una base SQLite en memoria."
-      ],
-      "en": [
-        "REST API with FastAPI and automatic docs at /docs.",
-        "Runs with Docker Compose or, without Docker, on a local SQLite file.",
-        "Tests with pytest on an in-memory SQLite database."
-      ]
-    },
-    "note": {
-      "es": "Todavía no tiene autenticación y la comprobación de «Sin respuesta» se hace al consultar, no en segundo plano. Siguiente paso previsto: separar empresas, entrevistas, pruebas técnicas y versiones de CV.",
-      "en": "It has no authentication yet, and the “No response” check runs at query time, not in the background. Planned next step: split companies, interviews, technical tests and CV versions."
-    },
-    "skin": "tracker"
+    }
   },
   {
     "slug": "ytm-sync",
@@ -198,7 +184,8 @@
       "Spicetify"
     ],
     "links": {
-      "repo": "https://github.com/Udamian/spicetify-ytm-sync"
+      "repo": "https://github.com/Udamian/spicetify-ytm-sync",
+      "releases": "https://github.com/Udamian/spicetify-ytm-sync/releases"
     },
     "summary": {
       "es": "Mantiene una playlist de Spotify (o tus Me gusta) copiada y en el mismo orden en YouTube Music. App personalizada de Spicetify con un ayudante local en Python.",
@@ -234,7 +221,6 @@
       "es": "YouTube Music no tiene API oficial, así que ytmusicapi puede dejar de funcionar en cualquier momento. La sesión se guarda solo en tu equipo y el proyecto no está afiliado a Spotify, Google, YouTube ni Spicetify.",
       "en": "YouTube Music has no official API, so ytmusicapi may break at any time. The session is stored only on your computer and the project is not affiliated with Spotify, Google, YouTube or Spicetify."
     },
-    "skin": "player",
     "shot": {
       "full": "assets/capturas/ytm-sync.webp",
       "thumb": "assets/capturas/ytm-sync-th.webp",
@@ -248,6 +234,57 @@
         "es": "Captura real de la app (paso Playlist), en tema oscuro dentro de Spotify.",
         "en": "Real screenshot of the app (Playlist step), dark theme inside Spotify."
       }
+    },
+    "updated": "2026-11-28",
+    "demo": {
+      "kind": "video",
+      "video": null
+    },
+    "how": {
+      "es": [
+        [
+          "Spotify + Spicetify",
+          "Una app personalizada dentro de Spotify lee tus playlists con las APIs internas de Spicetify."
+        ],
+        [
+          "Ayudante local",
+          "Un servicio en Python (Flask, ytmusicapi, SQLite) en tu equipo hace el trabajo con YouTube Music."
+        ],
+        [
+          "YouTube Music",
+          "La playlist copiada se mantiene en el mismo orden en cada arranque de Spotify."
+        ]
+      ],
+      "en": [
+        [
+          "Spotify + Spicetify",
+          "A custom app inside Spotify reads your playlists through Spicetify's internal APIs."
+        ],
+        [
+          "Local helper",
+          "A Python service (Flask, ytmusicapi, SQLite) on your computer does the work with YouTube Music."
+        ],
+        [
+          "YouTube Music",
+          "The copied playlist stays in the same order every time Spotify starts."
+        ]
+      ]
+    },
+    "install": {
+      "need": {
+        "es": "Necesitas Spotify de escritorio, Spicetify (instalado y con Spotify abierto una vez) y una cuenta de YouTube Music. Versión beta para Windows.",
+        "en": "You need Spotify desktop, Spicetify (installed, with Spotify opened once) and a YouTube Music account. Beta version for Windows."
+      },
+      "es": [
+        "Descarga el .zip de Windows desde Releases (en Assets, no en «Source code») y descomprímelo.",
+        "Haz doble clic en «Install YTM Sync.cmd»: añade la app a Spicetify, instala el ayudante local sin permisos de administrador y lo arranca con Windows.",
+        "Reinicia Spotify y abre YTM Sync en la barra lateral izquierda."
+      ],
+      "en": [
+        "Download the Windows .zip from Releases (under Assets, not “Source code”) and unzip it.",
+        "Double-click “Install YTM Sync.cmd”: it adds the app to Spicetify, installs the local helper without administrator rights and starts it with Windows.",
+        "Restart Spotify and open YTM Sync in the left sidebar."
+      ]
     }
   }
 ]

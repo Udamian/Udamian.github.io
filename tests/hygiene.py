@@ -18,7 +18,7 @@ def check(ok, msg):
 
 
 pages = [p for p in glob.glob(ROOT + "/**/index.html", recursive=True) if "/tests/" not in p and "/node_modules/" not in p]
-check(len(pages) == 10, f"10 paginas generadas (hay {len(pages)})")
+check(len(pages) == 8, f"8 paginas generadas (hay {len(pages)})")
 for p in sorted(pages):
     h = open(p, encoding="utf-8").read()
     rel = os.path.relpath(p, ROOT)
@@ -42,7 +42,7 @@ check(os.path.exists(ROOT + "/assets/og.png"), "assets/og.png existe")
 PHONE = re.compile(r"(?<![\d.])(?:\+34[ .-]?)?[6-9]\d{2}[ .-]?\d{3}[ .-]?\d{3}(?![\d.])")
 for ext in ("html", "json", "js", "css", "md", "txt", "xml"):
     for f in glob.glob(ROOT + f"/**/*.{ext}", recursive=True):
-        if "/tests/" in f or "/node_modules/" in f or f.endswith(("relocation.json", "reloc-data.js", "land.txt")):
+        if "/tests/" in f or "/node_modules/" in f:
             continue
         t = open(f, encoding="utf-8", errors="ignore").read()
         check(not PHONE.search(t), f"sin telefono en {os.path.relpath(f, ROOT)}")
@@ -63,6 +63,6 @@ check(len(cv) == 2 and all(open(c, "rb").read(5) == b"%PDF-" for c in cv), "CV e
 robots = open(ROOT + "/robots.txt").read()
 check("Sitemap: https://" in robots, "robots.txt apunta al sitemap")
 sm = open(ROOT + "/sitemap.xml", encoding="utf-8").read()
-check(len(re.findall(r"<url><loc>", sm)) == 10, "sitemap con 10 URLs")
+check(len(re.findall(r"<url><loc>", sm)) == 8, "sitemap con 8 URLs")
 print("\nFALLOS:", fails or "ninguno")
 sys.exit(1 if fails else 0)

@@ -10,7 +10,7 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
-SLUGS = ["relocationdevs", "job-tracker", "ytm-sync"]
+SLUGS = ["relocationdevs", "ytm-sync"]
 OUT = os.path.join(ROOT, "assets", "previews")
 SIZE = (480, 360)
 
