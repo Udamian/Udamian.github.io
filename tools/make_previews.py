@@ -1,6 +1,6 @@
 """Genera las miniaturas de la portada: una captura de cada pagina interior (ES y EN).
 
-Uso (desde la raiz del sitio):  python tools/make_previews.py
+Uso (desde la raiz del sitio):  python tools/make_previews.py [slug ...]   (sin slugs, todos)
 Necesita playwright y Pillow. Escribe assets/previews/<slug>-<es|en>.webp (480x360) y reconstruye el sitio.
 Repetirlo solo cuando cambie el aspecto de una pagina de proyecto.
 """
@@ -10,11 +10,11 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
-SLUGS = ["relocationdevs", "ytm-sync"]
+SLUGS = sys.argv[1:] or ["relocationdevs", "cfinance", "ytm-sync"]
 OUT = os.path.join(ROOT, "assets", "previews")
 SIZE = (480, 360)
 
-subprocess.run([sys.executable, os.path.join(ROOT, "tools", "build.py")], check=True, stdout=subprocess.DEVNULL)
+subprocess.run([sys.executable, os.path.join(ROOT, "tools", "build.py"), "--todo"], check=True, stdout=subprocess.DEVNULL)
 os.makedirs(OUT, exist_ok=True)
 h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT)
 h.log_message = lambda *a, **k: None

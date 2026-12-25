@@ -1,0 +1,6 @@
+# Finales de línea LF también al generar en Windows: la integración continua compara byte a byte.
+* text=auto eol=lf
+*.pdf binary
+*.png binary
+*.webp binary
+*.woff2 binary

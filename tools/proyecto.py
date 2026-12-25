@@ -90,7 +90,8 @@ def page(c):
         tabs.append(("#instalar", t["t_install"], False))
     tabs.append(("#datos", t["t_data"] if live else t["t_details"], False))
     tabs_html = " ".join(f'<b>{esc(l)}</b>' if cur else f'<a href="{h}">{esc(l)}</a>' for h, l, cur in tabs)
-    tabs_html += f' <a href="{esc(c["repo"])}" rel="noopener">{esc(t["t_code"])}</a>'
+    if c.get("repo"):
+        tabs_html += f' <a href="{esc(c["repo"])}" rel="noopener">{esc(t["t_code"])}</a>'
 
     # --- cuerpo
     media = ""
@@ -118,9 +119,9 @@ def page(c):
 
     # --- columna lateral
     if live:
-        box = (f'<div class="dm"><div class="h">{esc(t["live_h"])}</div><div class="u">{esc(d["host"])}</div>'
-               f'<p>{esc(t["live_p"])}</p><a class="rp" href="{esc(d["url"])}"{demo_attr} data-demo>{esc(t["demo_live_big"])}</a>'
-               f'<p class="note">{esc(t["live_note"])}</p></div>')
+        box = (f'<div class="dm"><div class="h">{esc(d.get("heading") or t["live_h"])}</div><div class="u">{esc(d["host"])}</div>'
+               f'<p>{esc(d.get("text") or t["live_p"])}</p><a class="rp" href="{esc(d["url"])}"{demo_attr} data-demo>{esc(t["demo_live_big"])}</a>'
+               f'<p class="note">{esc(d.get("note") or t["live_note"])}</p></div>')
         extra = ""
     else:
         links = f'<a href="#instalar">{esc(t["install_link"])}</a><br>' if c.get("install") else ""
@@ -133,6 +134,7 @@ def page(c):
     if c.get("next"):
         nxt = f'<a href="{c["next"][1]}">{esc(t["next_long"].format(t=c["next"][0]))}</a><br>'
 
+    code_link = f'<a href="{esc(c["repo"])}" rel="noopener">{esc(t["code"])}</a><br>' if c.get("repo") else ""
     rel_links = "".join(f'<span><a href="{h}">{esc(x)}</a></span>' for x, h in c["related"])
 
     return f"""<body class="pj"><div class="pjw">
@@ -158,7 +160,7 @@ def page(c):
 <div class="warn"><b>{esc(t['limit'])}.</b> {esc(c['note'])}</div>
 </main>
 <aside aria-label="{esc(t['t_demo'])}">{box}
-<p class="lk"><a href="{esc(c['repo'])}" rel="noopener">{esc(t['code'])}</a><br>{nxt}</p>{extra}</aside>
+<p class="lk">{code_link}{nxt}</p>{extra}</aside>
 </div>
 <section class="relq" aria-label="{esc(t['rel_h'])}"><div>{esc(t['rel_h'])} <b>{esc(title.lower())}</b></div><div class="rl">{rel_links}</div></section>
 <footer class="pf"><div class="pg">{back}</div>

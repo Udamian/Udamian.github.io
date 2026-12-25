@@ -30,7 +30,8 @@ off = run("")
 check(all("goatcounter" not in open(p, encoding="utf-8").read() for p in pages(off)), "sin codigo: ninguna pagina carga analitica")
 on = run("cambeiro-demo")
 P = pages(on)
-check(len(P) == 9, f"con codigo: 9 paginas ({len(P)})")
+total = 5 + 2 * len(build.published(real("projects.json")))  # portada, perfil y proyectos en 2 idiomas, mas el 404
+check(len(P) == total, f"con codigo: {total} paginas ({len(P)})")
 for p in P:
     h = open(p, encoding="utf-8").read(); r = os.path.relpath(p, on)
     check(h.count('data-goatcounter="https://cambeiro-demo.goatcounter.com/count"') == 1, f"{r}: GoatCounter una vez")

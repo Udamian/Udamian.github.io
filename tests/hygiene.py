@@ -8,6 +8,11 @@ import sys
 from urllib.parse import urldefrag, urlparse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import build  # noqa: E402
+
+N = len(build.published(build.load("projects.json")))  # proyectos a la vista
+DEMOS = os.path.join(ROOT, "demos") + os.sep  # apps compiladas: no las genera build.py
 fails = []
 
 
@@ -17,8 +22,9 @@ def check(ok, msg):
         fails.append(msg)
 
 
-pages = [p for p in glob.glob(ROOT + "/**/index.html", recursive=True) if "/tests/" not in p and "/node_modules/" not in p]
-check(len(pages) == 8, f"8 paginas generadas (hay {len(pages)})")
+pages = [p for p in glob.glob(ROOT + "/**/index.html", recursive=True)
+         if "/tests/" not in p and "/node_modules/" not in p and not p.startswith(DEMOS)]
+check(len(pages) == 4 + 2 * N, f"{4 + 2 * N} paginas generadas (hay {len(pages)})")
 for p in sorted(pages):
     h = open(p, encoding="utf-8").read()
     rel = os.path.relpath(p, ROOT)
@@ -45,7 +51,8 @@ for ext in ("html", "json", "js", "css", "md", "txt", "xml"):
         if "/tests/" in f or "/node_modules/" in f:
             continue
         t = open(f, encoding="utf-8", errors="ignore").read()
-        check(not PHONE.search(t), f"sin telefono en {os.path.relpath(f, ROOT)}")
+        # En las demos hay series de precios y codigo minificado: sus cifras no son telefonos.
+        check(f.startswith(DEMOS) or not PHONE.search(t), f"sin telefono en {os.path.relpath(f, ROOT)}")
         check("/home/claude" not in t and "/tmp/claude" not in t, f"sin rutas locales en {os.path.relpath(f, ROOT)}")
 import subprocess, shutil
 if shutil.which("pdftotext"):
@@ -63,6 +70,6 @@ check(len(cv) == 2 and all(open(c, "rb").read(5) == b"%PDF-" for c in cv), "CV e
 robots = open(ROOT + "/robots.txt").read()
 check("Sitemap: https://" in robots, "robots.txt apunta al sitemap")
 sm = open(ROOT + "/sitemap.xml", encoding="utf-8").read()
-check(len(re.findall(r"<url><loc>", sm)) == 8, "sitemap con 8 URLs")
+check(len(re.findall(r"<url><loc>", sm)) == 4 + 2 * N, f"sitemap con {4 + 2 * N} URLs")
 print("\nFALLOS:", fails or "ninguno")
 sys.exit(1 if fails else 0)

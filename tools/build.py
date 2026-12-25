@@ -25,6 +25,7 @@ LANGS = ("es", "en")
 OUT = ROOT      # carpeta de salida
 SUFFIX = ""     # "index.html" en la vista previa (hosts sin indice de carpeta)
 SITE = "https://udamian.github.io"  # origen + base_path; build() lo fija desde data/profile.json
+EVERYTHING = False  # --todo: genera tambien los proyectos que aun no se publican
 ANALYTICS = ""  # codigo de GoatCounter (data/profile.json -> analytics.goatcounter); vacio = sin analitica
 
 STR = {
@@ -363,6 +364,21 @@ def cover_of(lang, rel, p):
     return asset(lang, rel, f"assets/covers/{p['slug']}.svg")
 
 
+def published(projects):
+    """Los proyectos que se enseñan. Uno con «published_when» espera a que exista ese fichero (p. ej. su demo)."""
+    return [p for p in projects if not p.get("published_when") or os.path.exists(os.path.join(ROOT, p["published_when"]))]
+
+
+def repo_of(p):
+    """Repositorio público del proyecto, o None si su código no se puede enseñar todavía."""
+    return p["links"].get("repo")
+
+
+def demo_url(lang, rel, d):
+    """Dirección de la demo: externa (url) o una carpeta de este mismo sitio (path)."""
+    return asset(lang, rel, d["path"]) + "/" + SUFFIX if d.get("path") else d["url"]
+
+
 def hay_of(p):
     return norm(" ".join([p["title"], p["kind"][LANGS[0]], p["kind"][LANGS[1]], p["summary"][LANGS[0]], p["summary"][LANGS[1]],
                           " ".join(p["stack"]), " ".join(p["features"][LANGS[0]]), " ".join(p["features"][LANGS[1]])]))
@@ -376,8 +392,8 @@ def demo_row(lang, p, page):
     """Boton de demo del resultado: app real (pestana nueva) o video (pagina del proyecto)."""
     s, d = STR[lang], p["demo"]
     if d["kind"] == "live":
-        a = f'<a class="rp" href="{esc(d["url"])}" target="_blank" rel="noopener">{esc(s["demo_live"])}</a>'
-        note = s["demo_note_live"]
+        a = f'<a class="rp" href="{esc(demo_url(lang, "", d))}" target="_blank" rel="noopener">{esc(s["demo_live"])}</a>'
+        note = d["row_note"][lang] if d.get("row_note") else s["demo_note_live"]
     else:
         a = f'<a class="rp" href="{page}#video">{esc(s["demo_video"])}</a>'
         note = s["demo_note_video"]
@@ -396,15 +412,16 @@ def result(lang, rel, p, prof, sizes):
     if p.get("featured"):
         cells = ""
         for (lab, desc), h in zip(p["sitelinks"][lang], p["sitelink_hrefs"]):
-            target = esc(p["links"]["repo"]) if h == "repo" else page + h
+            target = esc(repo_of(p)) if h == "repo" else page + h
             ext = ' rel="noopener"' if h == "repo" else ""
             cells += f'<div><a href="{target}"{ext}>{esc(lab)}</a><br><span>{esc(desc)}</span></div>'
         sls = f'<div class="sls">{cells}</div>'
+    repo = f'<a class="fl" href="{esc(repo_of(p))}" rel="noopener">{esc(s["repo"])}</a> - ' if repo_of(p) else ""
     return f"""<article class="res" data-hay="{esc(hay)}">
 <a class="th" href="{page}" tabindex="-1" aria-hidden="true"><img src="{cover_of(lang, rel, p)}" alt="" width="{PREVIEW[0]}" height="{PREVIEW[1]}" loading="lazy"></a>
 <h2><a href="{page}" data-b>{esc(p['title'])} - {esc(p['kind'][lang])}</a></h2>
 <p class="sn" data-b>{snippet}</p>
-{sls}{demo_row(lang, p, page)}<p class="ul"><span class="a">{esc(disp)} - {sizes[(lang, p['slug'])]}k - </span><a class="fl" href="{esc(p['links']['repo'])}" rel="noopener">{esc(s['repo'])}</a> - <a class="fl" href="?q={quote(sim)}" data-q="{esc(sim)}">{esc(s['similar'])}</a></p>
+{sls}{demo_row(lang, p, page)}<p class="ul"><span class="a">{esc(disp)} - {sizes[(lang, p['slug'])]}k - </span>{repo}<a class="fl" href="?q={quote(sim)}" data-q="{esc(sim)}">{esc(s['similar'])}</a></p>
 </article>"""
 
 
@@ -517,7 +534,7 @@ def home(lang, prof, projects, sizes):
     )
     results = "".join(result(lang, rel, p, prof, sizes) for p in projects)
     figs = "".join(figure(lang, rel, p, prof) for p in projects)
-    codes = "".join(code_row(lang, p) for p in projects)
+    codes = "".join(code_row(lang, p) for p in projects if repo_of(p))
     tips = "".join(f"<li>{esc(fill(t, name=prof['first_name']))}</li>" for t in s["none_tips"])
     L = prof["links"]
     cols = LOGO_COLORS[:5] + [LOGO_COLORS[5]] * 5 + LOGO_COLORS[6:]
@@ -666,6 +683,18 @@ def logo_pager():
     return "".join(f'<span style="color:{cols[i]}">{ch}</span>' for i, ch in enumerate("Cambeiiiiro"))
 
 
+def project_demo(lang, rel, d):
+    """La demo tal y como la pinta la página del proyecto: dirección y textos ya en su idioma."""
+    if d["kind"] != "live":
+        return d
+    out = dict(d, url=demo_url(lang, rel, d))
+    if d.get("path"):
+        out["host"] = f"{SITE.split('//')[1]}/{d['path'].rstrip('/')}"
+    for key in ("heading", "text", "note"):
+        out[key] = d[key][lang] if d.get(key) else None
+    return out
+
+
 def project_page(lang, prof, p, projects):
     """Pagina de proyecto: copia en cache del resultado, con la demo y el camino de vuelta siempre a mano."""
     rel = f"p/{p['slug']}"
@@ -677,11 +706,11 @@ def project_page(lang, prof, p, projects):
     sh = p.get("shot")
     c = dict(
         lang=lang, title=p["title"], kind=p["kind"][lang], summary=p["summary"][lang], feats=p["features"][lang],
-        facts=p["facts"][lang], note=p["note"][lang], repo=p["links"]["repo"], releases=p["links"].get("releases"),
+        facts=p["facts"][lang], note=p["note"][lang], repo=repo_of(p), releases=p["links"].get("releases"),
         home=href(lang, rel, lang, ""), about=href(lang, rel, lang, "about"), cv=asset(lang, rel, cvf(L, lang)),
         other=other, other_name=STR[lang]["other_name"], other_h=href(lang, rel, other, rel), name=prof["name"],
         logo=logo(), logo_pager=logo_pager(), display_url=f"{prof['site_host']}/{page_dir(lang, rel)}/",
-        date=fmt_date(lang, p["updated"]), demo=p["demo"], stats=(p.get("stats") or {}).get(lang),
+        date=fmt_date(lang, p["updated"]), demo=project_demo(lang, rel, p["demo"]), stats=(p.get("stats") or {}).get(lang),
         how=(p.get("how") or {}).get(lang), slugq=p["title"].lower(), i=idx + 1, n=len(projects),
         prev=nb(projects[idx - 1]) if idx > 0 else None, next=nb(projects[idx + 1]) if idx + 1 < len(projects) else None,
         shot=(dict(src=asset(lang, rel, sh["full"]), w=sh["w"], h=sh["h"], alt=sh["alt"][lang], cap=sh["cap"][lang]) if sh else None),
@@ -759,8 +788,14 @@ def build():
     if code and not re.fullmatch(r"[a-z0-9][a-z0-9-]{1,30}", code):
         sys.exit(f"analytics.goatcounter no valido: {code!r}")
     ANALYTICS = code
-    projects = load("projects.json")
+    every = load("projects.json")
+    projects = every if EVERYTHING else published(every)
     SITE = f"https://{prof['site_host']}{prof.get('base_path', '').rstrip('/')}"
+    # Las páginas de un proyecto aún sin publicar no se quedan de una generación anterior.
+    for p in every:
+        if p not in projects:
+            for lang in LANGS:
+                shutil.rmtree(os.path.join(OUT, page_dir(lang, f"p/{p['slug']}")), ignore_errors=True)
     for p in projects:
         if not p.get("shot"):
             write(f"assets/covers/{p['slug']}.svg", cover_svg(p["cover"], p["slug"]))
@@ -781,6 +816,8 @@ def build():
 
 
 def main():
+    global EVERYTHING
+    EVERYTHING = "--todo" in sys.argv  # incluye los proyectos sin publicar (para hacer sus miniaturas)
     if "--preview" in sys.argv:
         preview(sys.argv[sys.argv.index("--preview") + 1])
     else:

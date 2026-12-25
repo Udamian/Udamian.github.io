@@ -3,6 +3,13 @@ import os, sys, http.server, threading, functools
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import build  # noqa: E402
+
+PROJECTS = build.published(build.load("projects.json"))
+N = len(PROJECTS)  # resultados a la vista
+CODE = sum(1 for x in PROJECTS if build.repo_of(x))  # con repositorio publico
+PYTHON = sum(1 for x in PROJECTS if "Python" in x["stack"])
 OUT = sys.argv[1] if len(sys.argv) > 1 else "/tmp/shots"
 os.makedirs(OUT, exist_ok=True)
 h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT)
@@ -35,10 +42,10 @@ with sync_playwright() as p:
             pg.goto(B + path); pg.wait_for_load_state("networkidle")
             tag = f"{name}-{lang}"
             check(pg.evaluate("document.documentElement.scrollWidth<=innerWidth"), f"{tag} sin overflow horizontal")
-            check(pg.locator("article.res:visible").count() == 2, f"{tag} 2 resultados visibles")
+            check(pg.locator("article.res:visible").count() == N, f"{tag} {N} resultados visibles")
             check(pg.evaluate("[...document.querySelectorAll('.res .th img')].every(i=>i.getAttribute('src').includes('previews/') && i.complete && i.naturalWidth>0)"), f"{tag} miniaturas = capturas de las paginas interiores")
             check(pg.locator(".ads a[href^=mailto]:visible").count() == 1 and pg.locator(".ads a[href*=linkedin]:visible").count() == 1, f"{tag} anuncios de perfil con contacto visible")
-            check(pg.locator(".res .rp:visible").count() == 2 and pg.locator(".res a.rp[href*='streamlit.app'][target=_blank][rel~=noopener]").count() == 1, f"{tag} cada resultado con boton de demo (app real en pestana nueva)")
+            check(pg.locator(".res .rp:visible").count() == N and pg.locator(".res a.rp[href*='streamlit.app'][target=_blank][rel~=noopener]").count() == 1, f"{tag} cada resultado con boton de demo (app real en pestana nueva)")
             check(pg.locator("#ob:visible").count() == 1 and pg.locator("#ob a[href$='.pdf']:visible").count() == 1, f"{tag} ficha destacada con CV y contacto")
             pg.screenshot(path=f"{OUT}/{tag}_home.png")
             pg.locator("#ob [data-copy]").click()
@@ -59,12 +66,12 @@ with sync_playwright() as p:
             check(pg.locator("#none:visible").count() == 1, f"{tag} mensaje sin resultados")
             pg.screenshot(path=f"{OUT}/{tag}_none.png")
             pg.fill("#q", "python")
-            check(pg.locator("article.res:visible").count() == 2, f"{tag} filtro 'python' -> 2")
+            check(pg.locator("article.res:visible").count() == PYTHON, f"{tag} filtro 'python' -> {PYTHON}")
             pg.click("[data-tab=imagenes]")
-            check(pg.locator(".fig:visible").count() == 2, f"{tag} pestaña Imagenes")
+            check(pg.locator(".fig:visible").count() == N, f"{tag} pestaña Imagenes")
             pg.screenshot(path=f"{OUT}/{tag}_img.png")
             pg.click("[data-tab=codigo]")
-            check(pg.locator(".code:visible").count() == 2, f"{tag} pestaña Codigo")
+            check(pg.locator(".code:visible").count() == CODE, f"{tag} pestaña Codigo")
             pg.screenshot(path=f"{OUT}/{tag}_code.png")
             pg.click("[data-tab=todo]")
             pg.click("a[data-q]:first-of-type >> nth=0")
