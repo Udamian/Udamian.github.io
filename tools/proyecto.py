@@ -10,7 +10,7 @@ T = {
     "es": {
         "cache_label": "Copia en caché", "back": "« Volver a los resultados", "back_short": "« Resultados", "home_crumb": "Cambeiro", "res_crumb": "Resultados",
         "of": "Resultado {i} de {n}", "prev": "« Anterior", "next": "Siguiente »", "next_long": "Siguiente resultado: {t} »",
-        "demo_live": "Probar demo »", "demo_live_big": "Probar la demo en vivo »", "demo_video": "▶ Ver demo en vídeo",
+        "demo_live": "Probar demo »", "demo_live_big": "Probar la demo en vivo »", "demo_video": "▶ Ver demo en vídeo", "try_h": "Pruébala en tu equipo", "try_btn": "Cómo instalarla »",
         "search": "Buscar", "search_label": "Buscar en el portfolio", "tabs": "Secciones del proyecto",
         "t_all": "Proyecto", "t_what": "Qué hace", "t_how": "Cómo funciona", "t_demo": "Demo", "t_video": "Vídeo", "t_install": "Instalación",
         "t_data": "Datos y fuentes", "t_details": "Detalles", "t_code": "Código",
@@ -22,12 +22,12 @@ T = {
         "vid_why": "Es una app local para Spotify de escritorio: no se puede alojar en línea, por eso la demo es un vídeo.",
         "install_h": "Instalación en tres pasos", "install_link": "Instalarla (3 pasos)", "shot_h": "Dentro de Spotify",
         "rel_h": "Búsquedas relacionadas con", "legal_home": "Resultados", "about": "Sobre mí", "cv": "CV", "pager": "Cambeiro, resultado {i} de {n}",
-        "foot": "©2026 {name} - Datos reales, demos reales",
+        "foot": "©2026 {name}",
     },
     "en": {
         "cache_label": "Cached copy", "back": "« Back to results", "back_short": "« Results", "home_crumb": "Cambeiro", "res_crumb": "Results",
         "of": "Result {i} of {n}", "prev": "« Previous", "next": "Next »", "next_long": "Next result: {t} »",
-        "demo_live": "Try the demo »", "demo_live_big": "Try the live demo »", "demo_video": "▶ Watch the video demo",
+        "demo_live": "Try the demo »", "demo_live_big": "Try the live demo »", "demo_video": "▶ Watch the video demo", "try_h": "Run it on your machine", "try_btn": "How to install »",
         "search": "Search", "search_label": "Search the portfolio", "tabs": "Project sections",
         "t_all": "Project", "t_what": "What it does", "t_how": "How it works", "t_demo": "Demo", "t_video": "Video", "t_install": "Install",
         "t_data": "Data and sources", "t_details": "Details", "t_code": "Code",
@@ -39,7 +39,7 @@ T = {
         "vid_why": "It is a local app for desktop Spotify and cannot be hosted online, so the demo is a video.",
         "install_h": "Install in three steps", "install_link": "Install it (3 steps)", "shot_h": "Inside Spotify",
         "rel_h": "Searches related to", "legal_home": "Results", "about": "About me", "cv": "CV", "pager": "Cambeiro, result {i} of {n}",
-        "foot": "©2026 {name} - Real data, real demos",
+        "foot": "©2026 {name}",
     },
 }
 
@@ -66,11 +66,13 @@ def page(c):
     t = T[c["lang"]]
     d = c["demo"]
     live = d["kind"] == "live"
+    video = None if live else d.get("video")  # sin fichero de video no se anuncia ninguno
+    pending = not live and not video
     title = c["title"]
     terms = " ".join(f'<b class="hl">{esc(w)}</b>' for w in title.lower().split())
-    demo_href = d["url"] if live else "#video"
+    demo_href = d["url"] if live else "#video" if video else "#instalar"
     demo_attr = ' target="_blank" rel="noopener"' if live else ""
-    demo_small = t["demo_live"] if live else t["demo_video"]
+    demo_small = t["demo_live"] if live else t["demo_video"] if video else t["try_btn"]
     sh = c.get("shot")
 
     # --- navegacion: volver atras, siempre a la vista
@@ -85,7 +87,8 @@ def page(c):
     tabs = [("#top", t["t_all"], True), ("#que", t["t_what"], False)]
     if c.get("how"):
         tabs.append(("#como", t["t_how"], False))
-    tabs.append(("#demo" if live else "#video", t["t_demo"] if live else t["t_video"], False))
+    if not pending:
+        tabs.append(("#demo" if live else "#video", t["t_demo"] if live else t["t_video"], False))
     if c.get("install"):
         tabs.append(("#instalar", t["t_install"], False))
     tabs.append(("#datos", t["t_data"] if live else t["t_details"], False))
@@ -98,10 +101,14 @@ def page(c):
     if live and sh:
         media = (window(f'{title} — {d["host"]}', f'<img src="{esc(sh["src"])}" alt="{esc(sh["alt"])}" width="{sh["w"]}" height="{sh["h"]}">')
                  + f'<p class="cap">{esc(sh["cap"])}</p>')
-    elif not live:
+    elif video:
         media = (f'<h2 class="sec" id="video">{esc(t["vid_title"])}</h2>'
-                 + window(f'{title} — demo.mp4', f'<div class="vid"><span class="pl" aria-hidden="true">▶</span><p>{esc(t["vid_soon"])}</p></div>')
+                 + window(f'{title} — demo.mp4', f'<video class="vid" controls preload="metadata" src="{esc(video)}"></video>')
                  + f'<p class="cap">{esc(t["vid_why"])}</p>')
+    elif sh:
+        tall = " tall" if sh["h"] > sh["w"] else ""  # una captura vertical no se estira a lo ancho
+        media = (window(t["shot_h"], f'<img src="{esc(sh["src"])}" alt="{esc(sh["alt"])}" width="{sh["w"]}" height="{sh["h"]}">')
+                 .replace('class="win"', f'class="win{tall}"', 1) + f'<p class="cap">{esc(sh["cap"])}</p>')
     figs = ""
     if c.get("stats"):
         figs = f'<h2 class="sec">{esc(t["figs"])}</h2><div class="tw"><table><tbody><tr>{stat_cells(c["stats"])}</tr></tbody></table></div>'
@@ -126,10 +133,13 @@ def page(c):
     else:
         links = f'<a href="#instalar">{esc(t["install_link"])}</a><br>' if c.get("install") else ""
         rel = f'<a href="{esc(c["releases"])}" rel="noopener">{esc(t["releases"])}</a><br>' if c.get("releases") else ""
-        box = (f'<div class="dm"><div class="h">{esc(t["vid_h"])}</div><a class="rp" href="#video" data-demo>{esc(t["demo_video"])}</a>'
+        if pending:
+            links = ""
+        box = (f'<div class="dm"><div class="h">{esc(t["vid_h"] if video else t["try_h"])}</div>'
+               f'<a class="rp" href="{demo_href}" data-demo>{esc(t["demo_video"] if video else t["try_btn"])}</a>'
                f'<p class="lk">{links}{rel}</p></div>')
         extra = (window(t["shot_h"], f'<img src="{esc(sh["src"])}" alt="{esc(sh["alt"])}" width="{sh["w"]}" height="{sh["h"]}" loading="lazy">')
-                 + f'<p class="cap">{esc(sh["cap"])}</p>') if sh else ""
+                 + f'<p class="cap">{esc(sh["cap"])}</p>') if sh and video else ""
     nxt = ""
     if c.get("next"):
         nxt = f'<a href="{c["next"][1]}">{esc(t["next_long"].format(t=c["next"][0]))}</a><br>'

@@ -56,9 +56,9 @@ for ext in ("html", "json", "js", "css", "md", "txt", "xml"):
         check("/home/claude" not in t and "/tmp/claude" not in t, f"sin rutas locales en {os.path.relpath(f, ROOT)}")
 import subprocess, shutil
 if shutil.which("pdftotext"):
-    for f, kw in (("Damian_Cambeiro_CV.pdf", "Job Tracker"), ("Damian_Cambeiro_CV_EN.pdf", "Job Tracker")):
+    for f, kw in (("Damian_Cambeiro_CV.pdf", "CFinance"), ("Damian_Cambeiro_CV_EN.pdf", "CFinance")):
         cvt = subprocess.run(["pdftotext", ROOT + "/assets/cv/" + f, "-"], capture_output=True, text=True).stdout
-        check(len(cvt) > 500 and not PHONE.search(cvt) and kw in cvt and "MySQL" in cvt, f"{f}: texto, sin telefono, con Job Tracker y MySQL")
+        check(len(cvt) > 500 and not PHONE.search(cvt) and kw in cvt and "MySQL" in cvt, f"{f}: texto, sin telefono, con CFinance y MySQL")
     pages = subprocess.run(["pdfinfo", ROOT + "/assets/cv/Damian_Cambeiro_CV_EN.pdf"], capture_output=True, text=True).stdout
     check("Pages:           1" in pages, "CV en inglés: una pagina")
     check("Damian_Cambeiro_CV_EN.pdf" in open(ROOT + "/en/index.html", encoding="utf-8").read() and "Damian_Cambeiro_CV_EN.pdf" not in open(ROOT + "/index.html", encoding="utf-8").read(), "cada idioma enlaza su CV")

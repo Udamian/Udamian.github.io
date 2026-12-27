@@ -34,7 +34,7 @@ STR = {
         "bar_one": "Resultado 1 - 1 de 1 de", "bar_many": "Resultados 1 - {n} de {n} de", "bar_tail": "(0,00 segundos)",
         "none_q": "Tu búsqueda - {q} - no obtuvo ningún resultado.", "similar": "Páginas similares", "ads_h": "Enlaces patrocinados",
         "pager_res": "Página de resultados:", "sz_px": "{w} x {h} píxeles - {k}k", "more_about": "Sobre mí »",
-        "ad1_t": "{name}: desarrollador junior", "ad1_a": "Python, SQL y datos.", "ad1_b": "Máster en Big Data e IA y ciclo DAM.",
+        "ad1_t": "{name}: desarrollador junior", "ad1_a": "Python, Java y SQL.", "ad1_b": "Máster en Big Data e IA y ciclo DAM.",
         "ad2_t": "CV de {name} (PDF)", "ad2_a": "Perfil, competencias y proyectos", "ad2_b": "en una sola página.",
         "ad3_t": "Escríbeme", "ad3_a": "Busco mi primer puesto en backend,", "ad3_b": "análisis o ingeniería de datos.",
         "ad4_t": "{name} en LinkedIn", "ad4_a": "Experiencia, formación y contacto", "ad4_b": "profesional.",
@@ -73,7 +73,8 @@ STR = {
         "footer_note": "Este buscador es ficticio y forma parte del portfolio de Damián Cambeiro. No está afiliado a ningún buscador real.",
         "privacy": "Estadísticas de visitas anónimas con GoatCounter: sin cookies ni datos personales.",
         "back": "← Volver a los resultados",
-        "demo_live": "Probar demo en vivo »", "demo_video": "▶ Ver demo en vídeo",
+        "demo_live": "Probar demo en vivo »", "demo_video": "▶ Ver demo en vídeo", "demo_soon": "Ver cómo funciona »", "demo_note_soon": "App local de Spotify: capturas y pasos de instalación",
+        "bar_zero": "0 resultados de",
         "demo_note_live": "Demo real en Streamlit · pestaña nueva · puede tardar ~30 s en despertar",
         "demo_note_video": "App local de Spotify: la demo es un vídeo",
         "what": "Qué hace", "facts": "Datos clave", "stack": "Tecnologías", "notes": "Notas y límites",
@@ -90,7 +91,7 @@ STR = {
         "bar_one": "Results 1 - 1 of 1 for", "bar_many": "Results 1 - {n} of {n} for", "bar_tail": "(0.00 seconds)",
         "none_q": "Your search - {q} - did not match any documents.", "similar": "Similar pages", "ads_h": "Sponsored Links",
         "pager_res": "Result Page:", "sz_px": "{w} x {h} pixels - {k}k", "more_about": "About me »",
-        "ad1_t": "{name}: junior developer", "ad1_a": "Python, SQL and data.", "ad1_b": "Big Data and AI master's, DAM diploma.",
+        "ad1_t": "{name}: junior developer", "ad1_a": "Python, Java and SQL.", "ad1_b": "Big Data and AI master's, DAM diploma.",
         "ad2_t": "{name}'s CV (PDF)", "ad2_a": "Profile, skills and projects", "ad2_b": "on a single page.",
         "ad3_t": "Write to me", "ad3_a": "Looking for my first role in backend,", "ad3_b": "data analysis or data engineering.",
         "ad4_t": "{name} on LinkedIn", "ad4_a": "Experience, education and", "ad4_b": "professional contact.",
@@ -107,7 +108,7 @@ STR = {
         "ab_mail": "Email me", "ab_li": "Open LinkedIn",
         "cache_banner": "This is Cambeiro's cache of <a href=\"{url}\">{file}</a>. It is a snapshot of the page as it appeared on {date}. The current page could have changed in the meantime.<br>These search terms have been highlighted:",
         "terms_label": "Highlight in the CV:", "term_ph": "type another term", "term_rm": "remove", "term_add": "Highlight",
-        "open_pdf": "Open the PDF", "dl_pdf": "Download · {size}", "dl_cv": "Download CV · PDF · {size}", "folio_label": "Copy of Damián Cambeiro's CV (in Spanish)", "see_cv": "See the full CV",
+        "open_pdf": "Open the PDF", "dl_pdf": "Download · {size}", "dl_cv": "Download CV · PDF · {size}", "folio_label": "Copy of Damián Cambeiro's CV", "see_cv": "See the full CV",
         "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
         "default_q": "projects by {name}",
         "search_label": "Search the portfolio", "search_btn": "Search",
@@ -124,12 +125,13 @@ STR = {
         "view_page": "View page", "repo": "Repository",
         "about_kind": "Profile", "about_slug": "about", "util_about": "About me", "pager_note": "Search results", "card_about": "About me", "card_edu": "Education", "card_exp": "Experience",
         "card_lang": "Languages", "card_tools": "Tools", "card_links": "Profiles",
-        "link_github": "GitHub", "link_linkedin": "LinkedIn", "link_email": "Email", "link_cv": "CV (PDF, in Spanish)",
+        "link_github": "GitHub", "link_linkedin": "LinkedIn", "link_email": "Email", "link_cv": "CV (PDF)",
         "code_hint": "Public repositories",
         "footer_note": "This search engine is fictional and part of Damián Cambeiro's portfolio. It is not affiliated with any real search engine.",
         "privacy": "Anonymous visit statistics with GoatCounter: no cookies, no personal data.",
         "back": "← Back to results",
-        "demo_live": "Try the live demo »", "demo_video": "▶ Watch the video demo",
+        "demo_live": "Try the live demo »", "demo_video": "▶ Watch the video demo", "demo_soon": "See how it works »", "demo_note_soon": "Local Spotify app: screenshots and install steps",
+        "bar_zero": "0 results for",
         "demo_note_live": "Real Streamlit demo · new tab · may take ~30 s to wake up",
         "demo_note_video": "Local Spotify app: the demo is a video",
         "what": "What it does", "facts": "Key facts", "stack": "Tech stack", "notes": "Notes and limits",
@@ -347,18 +349,11 @@ def contact_links(lang, rel, prof, email_text=False):
     return ln
 
 
-PREVIEW = (480, 360)
-
-
-def preview_path(lang, slug):
-    """Miniatura = captura de la propia pagina interior (tools/make_previews.py)."""
-    return f"assets/previews/{slug}-{lang}.webp"
+PREVIEW = (400, 300)  # tamaño de las miniaturas
 
 
 def cover_of(lang, rel, p):
-    """Captura de la pagina interior si existe; si no, la de la app real o la portada abstracta."""
-    if os.path.exists(os.path.join(ROOT, preview_path(lang, p["slug"]))):
-        return asset(lang, rel, preview_path(lang, p["slug"]))
+    """Miniatura = captura de la aplicacion; sin ella, la portada abstracta."""
     if p.get("shot"):
         return asset(lang, rel, p["shot"]["thumb"])
     return asset(lang, rel, f"assets/covers/{p['slug']}.svg")
@@ -394,9 +389,12 @@ def demo_row(lang, p, page):
     if d["kind"] == "live":
         a = f'<a class="rp" href="{esc(demo_url(lang, "", d))}" target="_blank" rel="noopener">{esc(s["demo_live"])}</a>'
         note = d["row_note"][lang] if d.get("row_note") else s["demo_note_live"]
-    else:
+    elif d.get("video"):
         a = f'<a class="rp" href="{page}#video">{esc(s["demo_video"])}</a>'
         note = s["demo_note_video"]
+    else:  # todavía no hay vídeo: no se promete
+        a = f'<a class="rp" href="{page}">{esc(s["demo_soon"])}</a>'
+        note = s["demo_note_soon"]
     return f'<p class="dm">{a} <span>{esc(note)}</span></p>'
 
 
@@ -404,7 +402,7 @@ def result(lang, rel, p, prof, sizes):
     """Resultado al estilo de 2004: titulo azul subrayado, fragmento, URL verde - tamano - enlaces."""
     s = STR[lang]
     page = href(lang, rel, lang, f"p/{p['slug']}")
-    hay = norm(" ".join([p["title"], p["kind"][lang], p["summary"][lang], " ".join(p["stack"]), " ".join(p["features"][lang])]))
+    hay = norm(" ".join([p["title"], p["kind"][lang], p["summary"][lang], " ".join(p["stack"]), " ".join(p["features"][lang]), p.get("keywords", "")]))
     disp = f"{prof['site_host']}/{page_dir(lang, 'p/' + p['slug'])}/"
     sim = fill(s["related_q"], x=p["stack"][0])
     snippet = f"{esc(p['summary'][lang])} ... {esc(', '.join(p['stack'][:8]))}"
@@ -429,13 +427,11 @@ def figure(lang, rel, p, prof):
     """Celda de busqueda de imagenes clasica: miniatura, nombre, dimensiones y URL."""
     s = STR[lang]
     page = href(lang, rel, lang, f"p/{p['slug']}")
-    hay = norm(" ".join([p["title"], p["kind"][lang], p["summary"][lang], " ".join(p["stack"])]))
+    hay = norm(" ".join([p["title"], p["kind"][lang], p["summary"][lang], " ".join(p["stack"]), p.get("keywords", "")]))
     sh = p.get("shot")
-    thumb = sh["thumb"] if sh else f"assets/covers/{p['slug']}.svg"
+    full = sh["full"] if sh else f"assets/covers/{p['slug']}.svg"
     w, h = (400, 300) if not sh else (sh["w"], sh["h"])
-    if os.path.exists(os.path.join(ROOT, preview_path(lang, p["slug"]))):
-        thumb, (w, h) = preview_path(lang, p["slug"]), PREVIEW
-    path = os.path.join(ROOT, thumb)
+    path = os.path.join(ROOT, full)
     dims = fill(s["sz_px"], w=w, h=h, k=kbytes(os.path.getsize(path)) if os.path.exists(path) else 1)
     return (f'<figure class="fig" data-hay="{esc(hay)}"><a href="{page}"><img src="{cover_of(lang, rel, p)}" alt="{esc(fill(s["cover_alt"], t=p["title"]))}" width="{PREVIEW[0]}" height="{PREVIEW[1]}" loading="lazy"></a>'
             f'<figcaption><a href="{page}" data-b>{esc(p["title"])}</a><span class="d">{esc(dims)}</span>'
@@ -443,7 +439,7 @@ def figure(lang, rel, p, prof):
 
 
 def code_row(lang, p):
-    hay = norm(" ".join([p["title"], p["kind"][lang], p["summary"][lang], " ".join(p["stack"])]))
+    hay = norm(" ".join([p["title"], p["kind"][lang], p["summary"][lang], " ".join(p["stack"]), p.get("keywords", "")]))
     repo = p["links"]["repo"]
     path = repo.replace("https://github.com/", "")
     return (f'<div class="code" data-hay="{esc(hay)}"><a href="{esc(repo)}" rel="noopener" data-b>{esc(path)}</a>'
@@ -520,7 +516,7 @@ def home(lang, prof, projects, sizes):
     css = [asset(lang, rel, "assets/buscador.css")]
     stop = sorted(set(norm(w) for w in s["stop"]) | set(norm(prof["name"]).split()))
     n = len(projects)
-    cfg = {"stop": stop, "def": qdef, "one": s["bar_one"], "many": s["bar_many"], "tail": s["bar_tail"], "none": s["none_q"]}
+    cfg = {"stop": stop, "def": qdef, "one": s["bar_one"], "many": s["bar_many"], "zero": s["bar_zero"], "tail": s["bar_tail"], "none": s["none_q"]}
 
     counts, shown = {}, {}
     for p in projects:
@@ -528,7 +524,7 @@ def home(lang, prof, projects, sizes):
             k = t.lower()
             shown.setdefault(k, t)
             counts[k] = counts.get(k, 0) + 1
-    rel_terms = [shown[k] for k in sorted(counts, key=lambda k: (-counts[k], k))[:8]]
+    rel_terms = [shown[k] for k in sorted(counts, key=lambda k: -counts[k])[:8]]
     related = "".join(
         f'<li><a href="?q={quote(fill(s["related_q"], x=t))}" data-q="{esc(fill(s["related_q"], x=t))}">{esc(fill(s["related_q"], x=t))}</a></li>' for t in rel_terms
     )
@@ -623,7 +619,7 @@ def about_page(lang, prof, projects):
             shown.setdefault(k, t)
             counts[k] = counts.get(k, 0) + 1
     tools = ""
-    for key in sorted(counts, key=lambda k: (-counts[k], k))[:8]:
+    for key in sorted(counts, key=lambda k: -counts[k])[:12]:
         t, k = shown[key], counts[key]
         q = fill(s["related_q"], x=t)
         c = s["n_proj_one"] if k == 1 else fill(s["n_proj_many"], n=k)
@@ -686,7 +682,7 @@ def logo_pager():
 def project_demo(lang, rel, d):
     """La demo tal y como la pinta la página del proyecto: dirección y textos ya en su idioma."""
     if d["kind"] != "live":
-        return d
+        return dict(d, video=asset(lang, rel, d["video"])) if d.get("video") else d
     out = dict(d, url=demo_url(lang, rel, d))
     if d.get("path"):
         out["host"] = f"{SITE.split('//')[1]}/{d['path'].rstrip('/')}"

@@ -43,8 +43,18 @@
     });
   }
 
+  // 1 letra: palabra entera; 2: comienzo de palabra; 3 o mas: en cualquier parte.
+  // «java» va entera: no es JavaScript.
+  function hit(hay, t) {
+    var exact = t.length === 1 || t === 'java';
+    if (!exact && t.length > 2) return hay.indexOf(t) > -1;
+    return hay.split(/[^a-z0-9+#.]+/).some(function (w) { return exact ? w.replace(/[.]+$/, '') === t : w.indexOf(t) === 0; });
+  }
+  // quien busca el CV o el contacto se lleva la ficha destacada
+  var ABOUT = /^(cv|curriculum|resume|contacto|contact|email|correo|linkedin)$/;
+
   function bar(n, qs) {
-    cnt.textContent = (n === 1 ? cfg.one : cfg.many.replace(/\{n\}/g, n)) + ' ';
+    cnt.textContent = (n === 0 ? cfg.zero : n === 1 ? cfg.one : cfg.many.replace(/\{n\}/g, n)) + ' ';
     var b = d.createElement('b'); b.textContent = qs; cnt.appendChild(b);
     cnt.appendChild(d.createTextNode('. ' + cfg.tail));
   }
@@ -52,13 +62,15 @@
   function run() {
     var t = terms(q.value), n = 0, qs = q.value.trim();
     items.forEach(function (el) {
-      var ok = t.every(function (x) { return el.getAttribute('data-hay').indexOf(x) > -1; });
+      var ok = t.every(function (x) { return hit(el.getAttribute('data-hay'), x); });
       el.hidden = !ok;
       if (ok && el.tagName === 'ARTICLE') n++;
     });
     bolds.forEach(function (el) { bold(el, t); });
+    var about = t.some(function (x) { return ABOUT.test(x); });
+    var ob = d.getElementById('ob'); if (ob) ob.hidden = qs !== cfg.def && !about;
+    if (about && ob && n === 0) n = 1;
     bar(n, qs);
-    var ob = d.getElementById('ob'); if (ob) ob.hidden = qs !== cfg.def;
     none.hidden = n > 0;
     if (n === 0) {
       var parts = cfg.none.split('{q}');
@@ -98,9 +110,25 @@
     });
   });
 
-  try { var iq = new URLSearchParams(location.search).get('q'); if (iq) q.value = iq; } catch (_) { /* sin parametros */ }
-  d.getElementById('f').addEventListener('submit', function (e) { e.preventDefault(); run(); q.blur(); });
-  q.addEventListener('input', run);
+  // la busqueda vive en la URL (?q=): se puede compartir y «atras» la recupera
+  function fromUrl() {
+    var iq = null;
+    try { iq = new URLSearchParams(location.search).get('q'); } catch (_) { /* sin parametros */ }
+    q.value = iq || cfg.def;
+  }
+  function toUrl(push) {
+    var v = q.value.trim();
+    var url = location.pathname + (v && v !== cfg.def ? '?q=' + encodeURIComponent(v) : '') + location.hash;
+    if (url === location.pathname + location.search + location.hash) return false;
+    try { history[push ? 'pushState' : 'replaceState'](null, '', url); } catch (_) { return false; /* vista previa aislada */ }
+    return true;
+  }
+  // mientras se escribe se reemplaza; la primera letra tras una busqueda enviada abre una entrada nueva
+  var sent = true;
+  fromUrl();
+  d.getElementById('f').addEventListener('submit', function (e) { e.preventDefault(); run(); toUrl(sent); sent = true; q.blur(); });
+  q.addEventListener('input', function () { run(); if (toUrl(sent)) sent = false; });
+  window.addEventListener('popstate', function () { fromUrl(); sent = true; setTab(location.hash.slice(1)); run(); });
   q.addEventListener('focus', function () { q.select(); });
 
   d.querySelectorAll('[data-q]').forEach(function (a) {
@@ -109,6 +137,7 @@
       q.value = a.getAttribute('data-q');
       setTab('todo');
       run();
+      toUrl(true); sent = true;
       window.scrollTo(0, 0);
     });
   });

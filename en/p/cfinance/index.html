@@ -3,17 +3,17 @@
 <form role="search" action="../../" method="get"><label class="vh" for="q">Search the portfolio</label>
 <input id="q" name="q" type="search" value="cfinance" spellcheck="false" autocomplete="off"><button type="submit" class="rb">Search</button></form>
 <span class="lg"><a href="../../../p/cfinance/" hreflang="es" lang="es">Español</a></span></header>
-<nav class="tabs" aria-label="Project sections"><b>Project</b> <a href="#que">What it does</a> <a href="#como">How it works</a> <a href="#demo">Demo</a> <a href="#datos">Data and sources</a></nav>
-<div class="bar" role="navigation" aria-label="Results"><a class="rb back" href="../../" data-back>« Back to results</a><span class="cr"><a href="../../">Cambeiro</a> › <a href="../../">Results</a> › <b>CFinance</b></span><span class="pn"><a href="../relocationdevs/">« Previous</a> <span>Result 2 of 3</span> <a href="../ytm-sync/">Next »</a></span>
+<nav class="tabs" aria-label="Project sections"><b>Project</b> <a href="#que">What it does</a> <a href="#como">How it works</a> <a href="#demo">Demo</a> <a href="#datos">Data and sources</a> <a href="https://github.com/Udamian/Cfinance" rel="noopener">Code</a></nav>
+<div class="bar" role="navigation" aria-label="Results"><a class="rb back" href="../../" data-back>« Back to results</a><span class="cr"><a href="../../">Cambeiro</a> › <a href="../../">Results</a> › <b>CFinance</b></span><span class="pn"><span>Result 1 of 3</span> <a href="../relocationdevs/">Next »</a></span>
 <a class="rp sm" href="../../../demos/cfinance/" target="_blank" rel="noopener" data-demo>Try the demo »</a></div>
-<section class="cache" aria-label="Cached copy">This is the <b>cached</b> version of <span class="u">udamian.github.io/en/p/cfinance/</span>. Updated on 25 Dec 2026.<br>The search terms are highlighted: <b class="hl">cfinance</b></section>
+<section class="cache" aria-label="Cached copy">This is the <b>cached</b> version of <span class="u">udamian.github.io/en/p/cfinance/</span>. Updated on 27 Dec 2026.<br>The search terms are highlighted: <b class="hl">cfinance</b></section>
 <div class="cols">
 <main>
 <p class="kind">Full-stack app · Investment review</p>
 <h1><span class="hl">CFinance</span></h1>
 <p class="lead">Reviews every purchase in a portfolio with what was known that day and what happened afterwards: Spring Boot API, Python price collector and React front end.</p>
-<div class="win"><div class="wt"><span>CFinance — udamian.github.io/demos/cfinance</span><span aria-hidden="true">▢ ✕</span></div><img src="../../../assets/capturas/cfinance.webp" alt="CFinance screenshot: total wealth, value against cost over time and one purchase split into before and after." width="1200" height="981"></div><p class="cap">Screenshot of the app with a fictitious portfolio and sample prices.</p>
-<h2 class="sec">Results in numbers</h2><div class="tw"><table><tbody><tr><td><b class="n">14</b>ETFs in the catalogue</td><td><b class="n">7</b>fictitious trades</td><td><b class="n">3</b>languages</td></tr></tbody></table></div>
+<div class="win"><div class="wt"><span>CFinance — udamian.github.io/demos/cfinance</span><span aria-hidden="true">▢ ✕</span></div><img src="../../../assets/capturas/cfinance.webp" alt="CFinance screenshot: total wealth, value against cost over time and one purchase split into before and after." width="1200" height="981"></div><p class="cap">Screenshot of the demo: fictitious portfolio and Yahoo Finance prices as of 23 Dec 2026.</p>
+<h2 class="sec">Results in numbers</h2><div class="tw"><table><tbody><tr><td><b class="n">400+</b>automated tests</td><td><b class="n">14</b>ETFs in the catalogue</td><td><b class="n">7</b>fictitious trades</td></tr></tbody></table></div>
 <h2 class="sec" id="que">What it does</h2><ul class="list"><li>“The Cut”: each purchase split at its date, with what was known before and what happened 1, 3 and 12 months later.</li><li>Comparator: what the same money would have done in other ETFs on the same day.</li><li>Backward-looking scenarios per holding period, with the sample size in view.</li><li>Portfolio with FIFO lots, value against cost over time and interest-bearing cash.</li><li>Price collector that downloads incrementally and detects when a series has been restated.</li></ul>
 <h2 class="sec" id="como">How it works</h2><ol class="how"><li><b>Data.</b> A Python collector downloads daily closes with yfinance and stores them in PostgreSQL.</li><li><b>API.</b> Spring Boot computes FIFO lots, the review of each purchase, comparisons and scenarios.</li><li><b>Front end.</b> React and TypeScript, with hand-made SVG charts and light and dark themes.</li><li><b>Demo.</b> An exporter saves the API responses as JSON and the front end is published as a static site.</li></ol>
 
@@ -21,11 +21,11 @@
 <div class="warn"><b>Known limitation.</b> Prices come from yfinance, meant for personal use and with no redistribution licence: the demo shows derived data, with attribution, and can be taken down. The demo interface is in Spanish.</div>
 </main>
 <aside aria-label="Demo"><div class="dm"><div class="h">Try the demo</div><div class="u">udamian.github.io/demos/cfinance</div><p>It is the app&#x27;s real front end reading data exported from its API, no sign-up. It opens in a new tab.</p><a class="rp" href="../../../demos/cfinance/" target="_blank" rel="noopener" data-demo>Try the live demo »</a><p class="note">The portfolio is fictitious and the demo is read-only. Interface in Spanish.</p></div>
-<p class="lk"><a href="../ytm-sync/">Next result: YTM Sync »</a><br></p></aside>
+<p class="lk"><a href="https://github.com/Udamian/Cfinance" rel="noopener">Code on GitHub</a><br><a href="../relocationdevs/">Next result: RelocationDevs »</a><br></p></aside>
 </div>
 <section class="relq" aria-label="Searches related to"><div>Searches related to <b>cfinance</b></div><div class="rl"><span><a href="../relocationdevs/">relocationdevs</a></span><span><a href="../ytm-sync/">ytm sync</a></span><span><a href="../../about/">damián cambeiro cv</a></span><span><a href="../../?q=python">python</a></span></div></section>
 <footer class="pf"><div class="pg"><a class="rb back" href="../../" data-back>« Back to results</a></div>
 <div class="wm"><span style="color:#0033cc">C</span><span style="color:#cc0000">a</span><span style="color:#ffcc00">m</span><span style="color:#0033cc">b</span><span style="color:#009900">e</span><span style="color:#cc0000">i</span><span style="color:#cc0000">i</span><span style="color:#cc0000">i</span><span style="color:#cc0000">i</span><span style="color:#0033cc">r</span><span style="color:#ffcc00">o</span></div>
 <p><a href="../../">Results</a> - <a href="../../about/">About me</a> - <a href="../../../assets/cv/Damian_Cambeiro_CV_EN.pdf">CV</a></p>
-<p class="cp">©2026 Damián Cambeiro - Real data, real demos</p></footer>
+<p class="cp">©2026 Damián Cambeiro</p></footer>
 </div><section class="legal" aria-label="Legal notice" style="margin:12px 0 0;padding:10px 12px;background:#fff;color:#595959;font:12px/1.45 Arial,Helvetica,sans-serif;text-align:center;flex:1 0 100%"><span lang="en">This search engine is fictional and part of Damián Cambeiro&#x27;s portfolio. It is not affiliated with any real search engine.</span><br><span lang="en">Anonymous visit statistics with GoatCounter: no cookies, no personal data.</span></section></body></html>

@@ -4,12 +4,12 @@
   "site_host": "udamian.github.io",
   "base_path": "",
   "role": {
-    "es": "Junior Python Developer | Backend & Data Engineering",
-    "en": "Junior Python Developer | Backend & Data Engineering"
+    "es": "Junior Backend & Data Developer | Python · Java",
+    "en": "Junior Backend & Data Developer | Python · Java"
   },
   "bio": {
-    "es": "Titulado en Desarrollo de Aplicaciones Multiplataforma con especialización en Big Data e IA. Busco un puesto junior de Python, backend, análisis de datos o ingeniería de datos.",
-    "en": "Multiplatform Application Development graduate specialised in Big Data and AI. Looking for a junior role in Python, backend, data analysis or data engineering."
+    "es": "Titulado en Desarrollo de Aplicaciones Multiplataforma con especialización en Big Data e IA. Desarrollo con Python y Java (Spring Boot). Busco un puesto junior de backend, análisis de datos o ingeniería de datos.",
+    "en": "Multiplatform Application Development graduate specialised in Big Data and AI. I build with Python and Java (Spring Boot). Looking for a junior role in backend, data analysis or data engineering."
   },
   "education": {
     "es": [
@@ -35,6 +35,8 @@
   },
   "skills": [
     "Python",
+    "Java",
+    "Spring Boot",
     "SQL",
     "FastAPI",
     "PostgreSQL",
@@ -50,18 +52,18 @@
   },
   "first_name": "Damián",
   "role_short": {
-    "es": "Desarrollador junior de Python y datos",
-    "en": "Junior Python and data developer"
+    "es": "Desarrollador junior backend y de datos · Python y Java",
+    "en": "Junior backend and data developer · Python and Java"
   },
   "location": {
     "es": "Galicia, España",
     "en": "Galicia, Spain"
   },
   "intro": {
-    "es": "Estudié DAM y un máster en Big Data e IA. Busco mi primer puesto en backend, análisis o ingeniería de datos.",
-    "en": "I studied DAM (multiplatform app development) and a Big Data and AI master's. I'm looking for my first role in backend, data analysis or data engineering."
+    "es": "Estudié DAM y un máster en Big Data e IA. Trabajo con Python y Java (Spring Boot) y busco mi primer puesto en backend, análisis o ingeniería de datos.",
+    "en": "I studied DAM (multiplatform app development) and a Big Data and AI master's. I work with Python and Java (Spring Boot) and I'm looking for my first role in backend, data analysis or data engineering."
   },
-  "cv_date": "2026-11-17",
+  "cv_date": "2026-12-27",
   "path": {
     "es": [
       {

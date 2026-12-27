@@ -43,7 +43,7 @@ with sync_playwright() as p:
             tag = f"{name}-{lang}"
             check(pg.evaluate("document.documentElement.scrollWidth<=innerWidth"), f"{tag} sin overflow horizontal")
             check(pg.locator("article.res:visible").count() == N, f"{tag} {N} resultados visibles")
-            check(pg.evaluate("[...document.querySelectorAll('.res .th img')].every(i=>i.getAttribute('src').includes('previews/') && i.complete && i.naturalWidth>0)"), f"{tag} miniaturas = capturas de las paginas interiores")
+            check(pg.evaluate("[...document.querySelectorAll('.res .th img')].every(i=>i.getAttribute('src').includes('capturas/') && i.complete && i.naturalWidth>0)"), f"{tag} miniaturas = capturas de las aplicaciones")
             check(pg.locator(".ads a[href^=mailto]:visible").count() == 1 and pg.locator(".ads a[href*=linkedin]:visible").count() == 1, f"{tag} anuncios de perfil con contacto visible")
             check(pg.locator(".res .rp:visible").count() == N and pg.locator(".res a.rp[href*='streamlit.app'][target=_blank][rel~=noopener]").count() == 1, f"{tag} cada resultado con boton de demo (app real en pestana nueva)")
             check(pg.locator("#ob:visible").count() == 1 and pg.locator("#ob a[href$='.pdf']:visible").count() == 1, f"{tag} ficha destacada con CV y contacto")
@@ -89,7 +89,7 @@ with sync_playwright() as p:
             tag = f"{name}-{lang}"
             # el camino de vuelta: portada -> proyecto -> «Volver» conserva la busqueda
             pg.goto(B + base + "/?q=python"); pg.wait_for_load_state("networkidle")
-            pg.click("article.res h2 a >> nth=0"); pg.wait_for_load_state("networkidle")
+            pg.click("article.res h2 a[href*=relocationdevs]"); pg.wait_for_load_state("networkidle")
             check("/p/relocationdevs/" in pg.url, f"{tag} resultado abre su pagina de proyecto")
             check(pg.locator("a[data-back]:visible").count() >= 2, f"{tag} boton «Volver a los resultados» arriba y abajo")
             check(pg.locator(".bar.pj-x, .bar").first.evaluate("e=>getComputedStyle(e).position") == "sticky", f"{tag} barra de volver fija")
@@ -102,10 +102,31 @@ with sync_playwright() as p:
             pg.locator(".bar a[data-back]").first.click(); pg.wait_for_load_state("networkidle")
             check(pg.url.rstrip("/").endswith("q=python") and pg.locator("#q").input_value() == "python", f"{tag} volver restaura la busqueda ({pg.url.replace(B,'')})")
             pg.goto(B + base + "/p/ytm-sync/"); pg.wait_for_load_state("networkidle")
-            check(pg.locator("#video:visible").count() == 1 and pg.locator("#instalar ~ ol li").count() == 3, f"{tag} YTM Sync: video e instalacion en 3 pasos")
+            ytm = next(x for x in PROJECTS if x["slug"] == "ytm-sync")["demo"]
+            if ytm.get("video"):
+                check(pg.locator("video.vid").count() == 1, f"{tag} YTM Sync: video")
+            else:
+                check(pg.locator("#video").count() == 0 and "próximamente" not in pg.inner_text("body") and "coming soon" not in pg.inner_text("body"), f"{tag} YTM Sync no promete un video que no existe")
+            check(pg.locator("#instalar ~ ol li").count() == 3, f"{tag} YTM Sync: instalacion en 3 pasos")
             check("[" not in pg.inner_text("main"), f"{tag} sin marcadores provisionales")
             check(pg.evaluate("document.documentElement.scrollWidth<=innerWidth"), f"{tag} YTM sin overflow")
             pg.screenshot(path=f"{OUT}/{tag}_ytm.png", full_page=True)
+        for lang, base in (("es", ""), ("en", "/en")):
+            tag = f"{name}-{lang}"
+            pg.goto(B + base + "/"); pg.wait_for_load_state("networkidle")
+            pg.fill("#q", "java"); pg.press("#q", "Enter"); pg.wait_for_timeout(300)
+            check(pg.url.endswith("?q=java") and pg.locator("article.res:visible").count() == 1, f"{tag} la busqueda queda en la URL")
+            pg.fill("#q", "streamlit"); pg.press("#q", "Enter"); pg.wait_for_timeout(300)
+            pg.go_back(); pg.wait_for_timeout(300)
+            check(pg.locator("#q").input_value() == "java" and pg.locator("article.res:visible").count() == 1, f"{tag} atras recupera la busqueda anterior")
+            for q, n in (("machine learning", 1), ("javascript", 2), ("sql", 3), ("c", 0), ("r", 0)):
+                pg.fill("#q", q)
+                got = pg.locator("article.res:visible").count()
+                check(got == n, f"{tag} '{q}' -> {n} ({got})")
+            pg.fill("#q", "cv")
+            check(pg.locator("#ob:visible").count() == 1 and pg.locator("#none:visible").count() == 0, f"{tag} 'cv' ensena la ficha con el CV")
+            pg.fill("#q", "zzzz")
+            check("1 - 0" not in pg.inner_text("#cnt"), f"{tag} sin '1 - 0 de 0'")
         for lang, path in (("es", "/about/"), ("en", "/en/about/")):
             pg.goto(B + path); pg.wait_for_load_state("networkidle")
             tag = f"{name}-{lang}"

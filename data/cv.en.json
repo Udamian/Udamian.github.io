@@ -1,6 +1,6 @@
 {
  "name": "Damián Cambeiro",
- "role": "Junior Python / Data Developer",
+ "role": "Junior Backend & Data Developer",
  "contact": "dcambeiro15@gmail.com  |  linkedin.com/in/damian-cambeiro  |  github.com/Udamian",
  "loc": "Galicia, Spain  |  Portfolio: udamian.github.io",
  "sections": [
@@ -9,7 +9,7 @@
    "title": "PROFILE",
    "blocks": [
     {
-     "p": "Junior developer trained in Multiplatform Application Development, with a specialization in Big Data and Artificial Intelligence. Focused on Python, SQL, backend development and REST APIs, able to build complete projects end to end (ETL, API, database and deployment). Hands-on experience in process automation and systems integration."
+     "p": "Junior developer trained in Multiplatform Application Development, with a specialization in Big Data and Artificial Intelligence. Focused on backend and data with Python, Java (Spring Boot), SQL and REST APIs, able to build complete projects end to end (ETL, API, database and deployment). Hands-on experience in process automation and systems integration."
     }
    ]
   },
@@ -18,10 +18,10 @@
    "title": "TECHNICAL SKILLS",
    "blocks": [
     {
-     "p": "**Programming:** Python, SQL, Java, TypeScript"
+     "p": "**Programming:** Python, Java, SQL, TypeScript"
     },
     {
-     "p": "**Backend and APIs:** FastAPI, REST APIs, SQLAlchemy, Odoo"
+     "p": "**Backend and APIs:** Spring Boot, Spring Data JPA, FastAPI, REST APIs, SQLAlchemy, Odoo"
     },
     {
      "p": "**Databases:** PostgreSQL, MySQL, SQLite"
@@ -30,7 +30,7 @@
      "p": "**Data:** Pandas, NumPy, ETL, Data Analysis, Parquet"
     },
     {
-     "p": "**Tools:** Git, Docker, pytest, Jupyter, Streamlit"
+     "p": "**Tools:** Git, Docker, pytest, JUnit, Testcontainers, Jupyter, Streamlit"
     },
     {
      "p": "**AI and automation:** n8n, RAG, LLMs, scikit-learn"
@@ -63,6 +63,22 @@
    "blocks": [
     {
      "row": [
+      "**CFinance** | Full-stack investment review app",
+      "github.com/Udamian/Cfinance"
+     ]
+    },
+    {
+     "p": "*Technologies: Java 21, Spring Boot, Spring Data JPA, Flyway, PostgreSQL, Python, React, TypeScript, Docker, Testcontainers*"
+    },
+    {
+     "ul": [
+      "Spring Boot REST API that computes FIFO lots and reviews each purchase with what was known that day and what happened afterwards.",
+      "Python price collector with incremental downloads and detection of restated series.",
+      "Continuous integration that tests back end, front end and collector, and builds the demo against the real back end."
+     ]
+    },
+    {
+     "row": [
       "**RelocationDevs** | End-to-end data product",
       "github.com/Udamian/RelocationDevs"
      ]
@@ -76,22 +92,6 @@
       "ETL pipeline with Python, pandas and NumPy, plus exploratory analysis and indicator engineering.",
       "Interactive visualizations with Streamlit and a modular architecture.",
       "Salary prediction model with GradientBoostingRegressor, covering 149 countries."
-     ]
-    },
-    {
-     "row": [
-      "**Job Tracker** | Job-application tracking API and dashboard",
-      "github.com/Udamian/job-tracker"
-     ]
-    },
-    {
-     "p": "*Technologies: Python, FastAPI, PostgreSQL, SQLAlchemy, Pydantic, Pandas, Docker, pytest*"
-    },
-    {
-     "ul": [
-      "REST API with FastAPI and PostgreSQL to create, filter and edit applications, with response statistics and a hiring funnel.",
-      "Automatic business rule: the “No response” status is assigned by the system after 21 days without news.",
-      "Dashboard in HTML and JavaScript with Chart.js; deployed with Docker Compose and tested with pytest."
      ]
     },
     {

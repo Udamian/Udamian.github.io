@@ -30,13 +30,13 @@ Para publicar: subir la carpeta a un repositorio `Udamian.github.io` (o activar 
 
 ## Añadir un proyecto
 1. Añadir una entrada en `data/projects.json` (slug, `updated`, textos es/en, stack, enlace al repositorio, `demo`, `how`, y si hay, `shot` con la captura real e `install`).
-2. Ejecutar `python tools/build.py`, `python tools/make_previews.py` (miniaturas de la portada) y las pruebas.
+2. Ejecutar `python tools/build.py` y las pruebas. La miniatura de la portada es `shot.thumb` (captura de la app, 400×300). `keywords` añade términos al buscador.
 
 ## Vista previa para Artifact
 `python tools/build.py --preview <carpeta>` genera el sitio con enlaces explícitos a `index.html` y la portada como fragmento, para publicarlo como Artifact.
 
 ## Honestidad de las demos
-RelocationDevs enlaza a la app real (Streamlit Community Cloud, plan gratuito: se duerme tras 12 h sin visitas y tarda unos 30 s en despertar; hay que mantener el repositorio público y la app sin claves de API caducables). YTM Sync no se puede alojar (es una app local para Spotify de escritorio), por eso su demo es un vídeo con capturas e instrucciones de instalación tomadas de su README. Las cifras de cada página salen de `projects.json` y de los repositorios; el «(0,00 segundos)» de la portada es una broma del Google clásico.
+RelocationDevs enlaza a la app real (Streamlit Community Cloud, plan gratuito: se duerme tras 12 h sin visitas y tarda unos 30 s en despertar; hay que mantener el repositorio público y la app sin claves de API caducables). YTM Sync no se puede alojar (es una app local para Spotify de escritorio), por eso su demo será un vídeo. Mientras no exista (`demo.video` en `projects.json`), la web no lo anuncia: enseña la captura y los pasos de instalación. Las cifras de cada página salen de `projects.json` y de los repositorios; el «(0,00 segundos)» de la portada es una broma del Google clásico.
 
 ## Publicar en GitHub Pages (paso a paso)
 1. En GitHub, crea un repositorio **público** llamado `Udamian.github.io` (sin README ni licencia iniciales).
